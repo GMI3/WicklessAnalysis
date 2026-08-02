@@ -609,3 +609,247 @@ Signals are assigned by entry time to session-aligned sections beginning at 17:0
 - Other positive 2026 blocks, including 17:00-19:00 and 15:00-16:00 longs, are post-hoc observations from the holdout and must not replace the failed candidate without a new untouched test period.
 - No commissions or slippage are included. Sixteen automated correctness tests pass.
 
+## Five-minute wickless <=4, two-bar outcome by live higher-timeframe direction
+
+Run time: `2026-08-01T13:24:32-05:00`
+
+### Configuration
+
+- `input`: `data\glbx-mdp3-20100606-20260730.ohlcv-1m.csv`
+- `markout_sources`: `('2024-2025=results\\five_minute_wick_sweep_2024_2025_0_8\\five_minute_markouts.csv', '2026=results\\five_minute_markout_2026_w4\\five_minute_markouts.csv')`
+- `output_dir`: `results\higher_timeframe_alignment_w4_h2`
+- `maximum_wick_ticks`: `4.0`
+- `horizon_bars`: `2`
+- `tick_size`: `0.25`
+- `timezone`: `America/Chicago`
+- `session_start`: `17:00`
+- `session_end`: `16:00`
+- `timeframes`: `(60, 120, 240)`
+- `chunk_size`: `500000`
+- `test_name`: `Five-minute wickless <=4, two-bar outcome by live higher-timeframe direction`
+- `overwrite`: `False`
+
+### Changes for this test
+
+- Classified every signal against the causal live 1h, 2h, 4h, and daily candle direction
+- Kept 2024-2025 development and 2026 holdout results separate
+- Aligned all higher-timeframe candles to the 17:00 Chicago futures-session open
+
+### Measurement
+
+Each higher-timeframe candle is aligned to the 17:00 Chicago futures-session open. Direction is measured causally using the higher-timeframe open and the five-minute signal close. The higher-timeframe candle containing the signal is used, including when the signal closes exactly on a higher-timeframe boundary. Equal prices are neutral. Outcomes remain the exact next two five-minute bars.
+
+### With-versus-against results
+
+| analysis_period | higher_timeframe | direction | with_observations | against_observations | with_profitable_rate | against_profitable_rate | with_average_ticks | against_average_ticks | with_minus_against_average_ticks | with_median_ticks | against_median_ticks | with_trimmed_average_ticks | against_trimmed_average_ticks | with_profit_factor | against_profit_factor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-2025 | 1h | long | 14323 | 5706 | 0.4990 | 0.5128 | 1.0678 | 1.2916 | -0.2238 | 0.0000 | 2.0000 | 0.7778 | 1.4314 | 1.0691 | 1.0776 |
+| 2024-2025 | 1h | short | 12522 | 6744 | 0.4669 | 0.4816 | 0.4339 | 0.1638 | 0.2700 | -2.0000 | -1.0000 | -1.3410 | -0.2500 | 1.0238 | 1.0104 |
+| 2024-2025 | 2h | long | 13421 | 6630 | 0.4968 | 0.5154 | 0.8853 | 1.6944 | -0.8092 | 0.0000 | 2.0000 | 0.6921 | 1.5771 | 1.0575 | 1.1022 |
+| 2024-2025 | 2h | short | 11575 | 7718 | 0.4702 | 0.4745 | 0.4803 | 0.0706 | 0.4096 | -2.0000 | -1.0000 | -1.1744 | -0.6656 | 1.0261 | 1.0044 |
+| 2024-2025 | 4h | long | 13062 | 7002 | 0.4957 | 0.5164 | 0.6818 | 2.0838 | -1.4020 | 0.0000 | 2.0000 | 0.5237 | 1.8686 | 1.0444 | 1.1262 |
+| 2024-2025 | 4h | short | 10486 | 8831 | 0.4736 | 0.4708 | 0.4893 | 0.0659 | 0.4234 | -2.0000 | -1.0000 | -0.9515 | -0.9747 | 1.0262 | 1.0041 |
+| 2024-2025 | daily | long | 12451 | 7670 | 0.4958 | 0.5147 | 0.8823 | 1.5784 | -0.6960 | 0.0000 | 2.0000 | 0.6105 | 1.6136 | 1.0598 | 1.0907 |
+| 2024-2025 | daily | short | 9086 | 10289 | 0.4795 | 0.4655 | 1.0514 | -0.3404 | 1.3918 | -1.0000 | -2.0000 | -0.4267 | -1.3581 | 1.0558 | 0.9788 |
+| 2026 | 1h | long | 2732 | 871 | 0.5132 | 0.5144 | 2.9224 | -0.2227 | 3.1451 | 3.0000 | 2.0000 | 1.8815 | 1.2769 | 1.1082 | 0.9926 |
+| 2026 | 1h | short | 2290 | 1204 | 0.4869 | 0.4884 | -1.1638 | 1.7998 | -2.9636 | -2.0000 | -1.0000 | -2.1174 | -0.3662 | 0.9656 | 1.0670 |
+| 2026 | 2h | long | 2551 | 1050 | 0.5131 | 0.5143 | 3.2842 | -0.6495 | 3.9337 | 3.0000 | 2.0000 | 1.9755 | 0.9500 | 1.1243 | 0.9791 |
+| 2026 | 2h | short | 2120 | 1372 | 0.4939 | 0.4767 | -0.1066 | -0.4009 | 0.2943 | 0.0000 | -3.0000 | -1.2282 | -2.0619 | 0.9968 | 0.9856 |
+| 2026 | 4h | long | 2413 | 1190 | 0.5085 | 0.5235 | 1.0758 | 4.3017 | -3.2258 | 2.0000 | 5.0000 | 1.0440 | 3.0326 | 1.0396 | 1.1483 |
+| 2026 | 4h | short | 1971 | 1522 | 0.5008 | 0.4691 | 0.7671 | -1.5026 | 2.2698 | 1.0000 | -4.0000 | -0.3481 | -2.9967 | 1.0232 | 0.9487 |
+| 2026 | daily | long | 2344 | 1264 | 0.5158 | 0.5095 | 1.7044 | 3.0396 | -1.3352 | 3.0000 | 2.0000 | 2.1551 | 0.8429 | 1.0669 | 1.0952 |
+| 2026 | daily | short | 1581 | 1916 | 0.4921 | 0.4828 | 0.4187 | -0.6962 | 1.1150 | -1.0000 | -2.0000 | -0.6711 | -2.2145 | 1.0118 | 0.9752 |
+
+### Output files
+
+Outputs are under `results\higher_timeframe_alignment_w4_h2`.
+
+### Post-run higher-timeframe interpretation and validation
+
+- The analysis contains 46,685 unique wickless signals: 39,578 from 2024-2025 and 7,107 from 2026. Every signal has exactly four causal context rows, producing 186,740 rows with no duplicate signal/direction/timeframe combinations. All summary counts reconcile, all wicks are zero through four ticks, all outcomes use exactly two bars, and all direction/alignment labels reconcile to the higher-timeframe open and signal close.
+- There was no universal benefit from trading with the live higher-timeframe candle. The 1-hour and 2-hour long relationships reversed between 2024-2025 and 2026, and the 1-hour short relationship also reversed.
+- The strongest repeated signal-level result was contrarian: long wickless signals while the live 4-hour candle was red. In 2024-2025, the against-4h longs produced 7,002 observations, 51.6% profitable, +2.084 average ticks, +2 median ticks, +1.869 trimmed-average ticks, and 1.126 profit factor, versus +0.682 average ticks and 1.044 profit factor when aligned with a green 4-hour candle.
+- The same 4-hour long relationship held in 2026: 1,190 against-direction observations, 52.4% profitable, +4.302 average ticks, +5 median ticks, +3.033 trimmed-average ticks, and 1.148 profit factor, versus +1.076 average ticks and 1.040 profit factor when aligned. Against-direction monthly means were positive in 16 of 24 development months and five of seven 2026 months.
+- Paired equal-session differences also favored against-4h longs in both periods, but their confidence intervals crossed zero. The effect is promising and distributionally cleaner than the other alignment comparisons, but it is not statistical proof after examining four higher timeframes and both directions.
+- Daily long signals also had higher raw averages against a red daily candle in both periods (+1.578 versus +0.882 ticks in development and +3.040 versus +1.704 in 2026). The 2026 trimmed mean, however, favored aligned longs, so this was less consistent than the 4-hour result.
+- Signal-weighted short averages favored alignment with red 4-hour and daily candles in both periods. Their medians and trimmed means were generally negative, while equal-session comparisons sometimes pointed the other way. These short results are affected by favorable tails and signal clustering and are not suitable as a new entry rule.
+- The broader pattern was a red higher-timeframe regime rather than trend-following. Combining long and short signals, live red 4-hour candles averaged +1.128 ticks versus +0.433 for green in development and +2.098 versus +0.079 in 2026. Live red daily candles averaged +1.293 versus +0.329 in development and +1.583 versus +0.625 in 2026.
+- Recommended locked follow-up: long five-minute wickless signals with wick `<=4` ticks when the live session-aligned 4-hour candle is red, still measured at the exact two-bar close. Because this condition was selected after viewing both periods, it requires a new untouched test such as 2010-2023 or future data. Combining it with the 19:00-21:00 rule would be another new interaction and must be treated the same way.
+- Neutral higher-timeframe observations were retained separately and were too sparse to interpret. No commissions or slippage are included. Nineteen automated correctness tests pass.
+
+## Long five-minute wickless <=4 in live red 4h: EMA50 z-score analysis
+
+Run time: `2026-08-01T15:37:03-05:00`
+
+### Configuration
+
+- `input`: `data\glbx-mdp3-20100606-20260730.ohlcv-1m.csv`
+- `signal_context`: `results\higher_timeframe_alignment_w4_h2\higher_timeframe_alignment_markouts.csv`
+- `output_dir`: `results\ema_distance_long_red4h_w4_h2`
+- `maximum_wick_ticks`: `4.0`
+- `horizon_bars`: `2`
+- `timeframes`: `(5, 15, 60, 120, 240)`
+- `ema_length`: `50`
+- `standard_deviation_length`: `50`
+- `tick_size`: `0.25`
+- `timezone`: `America/Chicago`
+- `session_start`: `17:00`
+- `session_end`: `16:00`
+- `warmup_calendar_days`: `180`
+- `chunk_size`: `500000`
+- `test_name`: `Long five-minute wickless <=4 in live red 4h: EMA50 z-score analysis`
+- `overwrite`: `False`
+
+### Changes for this test
+
+- Restricted the signal universe to causal long signals inside a live red four-hour candle
+- Added live EMA50, EMA slope, and 50-close standard-deviation distance on 5m, 15m, 1h, 2h, and 4h
+- Defined uptrend as price above EMA50 while EMA50 is rising and kept 2024-2025 separate from 2026
+
+### Measurement
+
+The signal universe is long five-minute wickless candles with wick <=4 ticks while the causal live session-aligned four-hour candle is red. At the signal close, the current 5m, 15m, 1h, 2h, and 4h bars update live. EMA50 uses the prior completed EMA plus the current live close. Rolling standard deviation uses the previous 49 completed closes plus the current live close with population variance. Uptrend requires price above the live EMA50 and the live EMA50 above its prior completed value. The outcome remains the exact next two five-minute bars.
+
+### Z-score correlations
+
+| analysis_period | indicator_timeframe | observation_count | average_ema_zscore | pearson_zscore_vs_directional_close_ticks | spearman_zscore_vs_directional_close_ticks | linear_ticks_per_one_zscore |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2024-2025 | 15m | 7002 | -0.2327 | -0.0199 | -0.0306 | -1.1223 |
+| 2024-2025 | 1h | 7002 | 0.0980 | 0.0016 | -0.0140 | 0.0812 |
+| 2024-2025 | 2h | 7002 | 0.2417 | -0.0048 | -0.0166 | -0.2441 |
+| 2024-2025 | 4h | 7002 | 0.3719 | -0.0084 | -0.0208 | -0.4417 |
+| 2024-2025 | 5m | 7002 | -0.3717 | -0.0112 | -0.0216 | -0.7170 |
+| 2026 | 15m | 1190 | -0.2284 | -0.0141 | -0.0151 | -1.4167 |
+| 2026 | 1h | 1190 | 0.0551 | -0.0255 | -0.0193 | -2.1709 |
+| 2026 | 2h | 1190 | 0.1556 | -0.0301 | -0.0257 | -2.5785 |
+| 2026 | 4h | 1190 | 0.1479 | -0.0278 | -0.0191 | -2.3549 |
+| 2026 | 5m | 1190 | -0.3802 | 0.0133 | -0.0072 | 1.5641 |
+
+### Uptrend versus other states
+
+| analysis_period | indicator_timeframe | trend_state | observation_count | profitable_rate | average_directional_cumulative_close_ticks | median_directional_cumulative_close_ticks | trimmed_10pct_average_directional_close_ticks | profit_factor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-2025 | 15m | not_uptrend | 3901 | 0.5329 | 2.7647 | 3.0000 | 3.0397 | 1.1442 |
+| 2024-2025 | 15m | uptrend | 3101 | 0.4956 | 1.2273 | 0.0000 | 0.5558 | 1.0933 |
+| 2024-2025 | 1h | not_uptrend | 2990 | 0.5237 | 2.3127 | 2.5000 | 2.5443 | 1.1092 |
+| 2024-2025 | 1h | uptrend | 4012 | 0.5110 | 1.9133 | 1.0000 | 1.4364 | 1.1468 |
+| 2024-2025 | 2h | not_uptrend | 2694 | 0.5137 | 1.7788 | 2.0000 | 1.7430 | 1.0804 |
+| 2024-2025 | 2h | uptrend | 4308 | 0.5181 | 2.2746 | 2.0000 | 1.8823 | 1.1750 |
+| 2024-2025 | 4h | not_uptrend | 2203 | 0.5129 | 2.5606 | 2.0000 | 2.5099 | 1.1091 |
+| 2024-2025 | 4h | uptrend | 4799 | 0.5180 | 1.8650 | 2.0000 | 1.6858 | 1.1400 |
+| 2024-2025 | 5m | not_uptrend | 4616 | 0.5240 | 1.9712 | 2.0000 | 2.1930 | 1.1093 |
+| 2024-2025 | 5m | uptrend | 2386 | 0.5017 | 2.3018 | 1.0000 | 1.1801 | 1.1696 |
+| 2026 | 15m | not_uptrend | 658 | 0.5319 | 7.0866 | 6.0000 | 4.6761 | 1.2070 |
+| 2026 | 15m | uptrend | 532 | 0.5132 | 0.8571 | 3.0000 | 1.9648 | 1.0380 |
+| 2026 | 1h | not_uptrend | 519 | 0.5164 | 6.3237 | 5.0000 | 4.5060 | 1.1791 |
+| 2026 | 1h | uptrend | 671 | 0.5291 | 2.7377 | 5.0000 | 2.8845 | 1.1134 |
+| 2026 | 2h | not_uptrend | 498 | 0.5361 | 7.2892 | 6.5000 | 5.5700 | 1.2105 |
+| 2026 | 2h | uptrend | 692 | 0.5145 | 2.1517 | 3.0000 | 1.9928 | 1.0862 |
+| 2026 | 4h | not_uptrend | 529 | 0.5388 | 8.1947 | 7.0000 | 6.2024 | 1.2505 |
+| 2026 | 4h | uptrend | 661 | 0.5113 | 1.1861 | 2.0000 | 1.3951 | 1.0455 |
+| 2026 | 5m | not_uptrend | 805 | 0.5155 | 3.4745 | 4.0000 | 2.5349 | 1.1060 |
+| 2026 | 5m | uptrend | 385 | 0.5403 | 6.0312 | 6.0000 | 3.8803 | 1.2855 |
+
+### Number of timeframes in uptrend
+
+| analysis_period | uptrend_timeframe_count | observation_count | profitable_rate | average_directional_cumulative_close_ticks | median_directional_cumulative_close_ticks | trimmed_10pct_average_directional_close_ticks | profit_factor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-2025 | 0 | 1395 | 0.5176 | 0.6746 | 2.0000 | 1.7099 | 1.0253 |
+| 2024-2025 | 1 | 843 | 0.5433 | 5.5445 | 4.0000 | 4.6563 | 1.3502 |
+| 2024-2025 | 2 | 728 | 0.5288 | 4.6113 | 3.0000 | 3.2808 | 1.2775 |
+| 2024-2025 | 3 | 1343 | 0.5130 | 0.6843 | 2.0000 | 0.6679 | 1.0427 |
+| 2024-2025 | 4 | 1187 | 0.5080 | 1.6192 | 1.0000 | 1.4511 | 1.1355 |
+| 2024-2025 | 5 | 1506 | 0.5040 | 1.8446 | 1.0000 | 1.0680 | 1.1606 |
+| 2026 | 0 | 317 | 0.5489 | 11.4795 | 13.0000 | 7.7647 | 1.3041 |
+| 2026 | 1 | 114 | 0.5175 | -0.7018 | 1.0000 | 2.8696 | 0.9786 |
+| 2026 | 2 | 111 | 0.4775 | -0.5045 | -1.0000 | 0.5281 | 0.9821 |
+| 2026 | 3 | 214 | 0.4953 | -0.3972 | -1.0000 | -2.6279 | 0.9870 |
+| 2026 | 4 | 207 | 0.5217 | 5.6522 | 6.0000 | 4.9760 | 1.2590 |
+| 2026 | 5 | 227 | 0.5419 | 2.3392 | 6.0000 | 3.2678 | 1.1150 |
+
+### Output files
+
+Outputs are under `results\ema_distance_long_red4h_w4_h2`.
+
+### Post-run EMA-distance interpretation and validation
+
+- The selected universe contains 8,192 unique long wickless signals inside a causal live red four-hour candle: 7,002 from 2024-2025 and 1,190 from 2026. Every signal has exactly five indicator rows, producing 40,960 rows with no duplicates or missing EMA/std values.
+- All live EMA values reconcile to `alpha * signal close + (1 - alpha) * prior completed EMA`, all z-scores reconcile to live distance divided by the 50-close population standard deviation, and all uptrend labels reconcile to price above EMA plus EMA rising. Source and signal closes matched exactly. All wicks are zero through four ticks and every outcome is the exact two-bar result.
+- Linear correlation between signed z-score and the next-ten-minute close result was negligible on every timeframe in both periods: all Pearson correlations had absolute value below 0.031. EMA distance is therefore not a monotonic predictor.
+- Z-score was negatively correlated with both MFE and MAE on the higher timeframes, generally around -0.17 to -0.24. Signals farther below EMA experienced larger favorable and adverse excursions, indicating a volatility/regime relationship rather than a simple directional relationship.
+- The user-defined uptrend filter did not isolate the strongest bounces. Four-hour not-uptrend signals averaged +2.561 ticks versus +1.865 for uptrend in development, and +8.195 versus +1.186 in 2026. Fifteen-minute not-uptrend also outperformed in both periods. The number of timeframes simultaneously in uptrend had no monotonic relationship with performance and was unstable between periods.
+- The clearest nonlinear region was a live four-hour z-score from -2 to 0, meaning price was below EMA50 but no more than two standard deviations below it. In development this region produced 2,010 signals, 51.3% profitable, +3.484 average ticks, +2 median ticks, +3.070 trimmed-average ticks, and 1.160 profit factor, versus +1.520 average ticks and 1.106 profit factor outside the region.
+- The same four-hour -2 to 0 region strengthened in 2026: 472 signals, 55.3% profitable, +11.475 average ticks, +8 median ticks, +8.566 trimmed-average ticks, and 1.390 profit factor. The 718 signals outside it averaged -0.414 ticks with 0.986 profit factor.
+- The four-hour -2 to -1 sub-band was the strongest standard band in both periods: +4.489 average ticks and +4.106 trimmed ticks across 808 development observations, then +22.236 average ticks, +9 median ticks, and +9.459 trimmed ticks across 165 observations in 2026.
+- Oversold readings beyond -2 standard deviations were adverse rather than better: four-hour `<-2` signals averaged -7.057 ticks in development and -18.965 in 2026, with profit factors of 0.827 and 0.684. This suggests a moderate pullback/bounce zone followed by a distinct breakdown regime once price exceeds two standard deviations below EMA50.
+- A one-hour z-score from -2 to 0 was a secondary repeated relationship: +2.896 ticks versus +1.567 outside during development and +8.041 versus +1.878 in 2026. The two-hour combined band did not improve development results, despite a favorable 2026 result, and was not selected.
+- Recommended locked follow-up: long five-minute wickless signal with wick `<=4`, live four-hour candle red, and live four-hour EMA50 z-score `>=-2` and `<0`, still evaluated at the exact two-bar close. This rule was chosen after viewing both periods, so it requires a new untouched test such as 2010-2023. The one-hour band should remain a separately labeled secondary hypothesis rather than being stacked immediately.
+- No commissions or slippage are included. Twenty-four automated correctness tests pass.
+
+## Pine visual strategy for the selected red-4H EMA bounce rule
+
+### Changes
+
+- Added `wickless_red4h_ema_strategy.pine` using Pine Script v6.
+- Implemented the selected rule: five-minute green wickless candle with lower wick `<=4` ticks, current live four-hour candle red, and live four-hour EMA50 z-score `>=-2` and `<0`.
+- Reconstructed live EMA50 from the previous confirmed higher-timeframe EMA plus the current five-minute close.
+- Reconstructed the live 50-close population standard deviation from the previous 49 confirmed higher-timeframe closes plus the current close.
+- Added causal live context for 5m, 15m, 1h, 2h, and 4h without requesting unoffset future higher-timeframe closes.
+- Added independent unique entry IDs so overlapping signals can each exit at their exact second subsequent bar close.
+- Added the 15:45 Chicago boundary, visual EMA/deviation bands, accepted/rejected signal markers, alerts, and a live multi-timeframe context table.
+
+### Usage and limitations
+
+- The script requires a standard five-minute candlestick chart and should be used with the electronic futures session.
+- TradingView's four-hour boundaries must be verified as 17:00-session aligned.
+- Orders use `process_orders_on_close` to reproduce the research fill assumption. This is a backtest convention and does not guarantee a live closing-price fill.
+- TradingView's continuous-contract construction can differ from the Python volume-selected, non-back-adjusted series around rolls.
+- Pine compilation must be confirmed in TradingView because the local Python workspace has no Pine compiler.
+
+## Pine wickless-low stop and body-sized trailing exit
+
+### Changes
+
+- Added a protective stop at each long signal candle's low.
+- The signal body's size is measured from open to close and converted to the symbol's minimum-tick units.
+- The trailing stop activates after price advances one complete signal body above the close entry, then trails the highest reached price by one signal body. Its initial trailing level is therefore breakeven when activation first occurs.
+- Added three selectable exit modes: body trail only, body trail plus the exact two-bar time exit, and the original exact two-bar exit only.
+- Retained unique entry and exit IDs so overlapping wickless signals keep their own signal low, body size, activation distance, and trailing distance, and raised the pyramiding ceiling to avoid suppressing later same-session signals.
+- Added entry labels with the stop level, activation price, and trailing distance, plus the body size in the Data Window.
+- Enabled TradingView's bar magnifier and retained the 15:45 Chicago force-close.
+
+### Status and limitations
+
+- This is a strategy implementation change, not a completed historical test; performance results must be generated in TradingView Strategy Tester.
+- The existing latest-entry guard remains 15:35 Chicago so all three modes compare the same signal universe and the optional exact two-bar exit fits before 15:45.
+- Built-in trailing stops are responsive to intrabar updates, but historical fills depend on lower-timeframe bar-magnifier coverage and TradingView broker-emulator assumptions.
+- Commission and slippage remain zero. Pine compilation must be confirmed in TradingView because the local workspace has no Pine compiler.
+
+## Pine short addition: 1H green inside 2H and 4H red
+
+### Combination selection
+
+The available causal higher-timeframe markouts were re-grouped into all red/green conjunctions across the live 1h, 2h, 4h, and daily candles. Candidates were required to have at least 500 development observations and 100 observations in 2026, with positive average, 10% trimmed-average, and profit factor above one in both periods. Only two conjunctions passed. The stronger repeated combination was a short wickless signal with the live 1h candle green and both the live 2h and 4h candles red.
+
+| period | observations | profitable rate | average ticks | median ticks | 10% trimmed average ticks | profit factor | positive months |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2024-2025 | 806 | 51.61% | +1.53 | +1.50 | +1.29 | 1.092 | 13/24 |
+| 2026 | 151 | 52.98% | +5.36 | +7.00 | +2.59 | 1.181 | 5/7 |
+
+The same-session mean confidence intervals remained wide and crossed zero in both periods. This combination was selected after reviewing both periods, so 2026 is no longer an untouched holdout for this rule. The result is suitable for visual strategy exploration, not confirmation of a durable edge.
+
+### Pine changes
+
+- Added red five-minute wickless shorts with upper wick `<=4` ticks.
+- Added causal live candle-color tracking for 1h and 2h alongside the existing live 4h candle.
+- A short qualifies only when the live 1h candle is green and the live 2h and 4h candles are red.
+- Short entries use the signal high as the initial stop. After a one-body favorable decline, the stop trails the lowest reached price by one signal body, beginning at approximately breakeven.
+- Applied the same selectable body-trail, body-trail-plus-two-bar, and exact-two-bar-only modes to both directions.
+- Added `Both`, `Long only`, and `Short only` direction controls, short alerts, red entry markers, short exit labels, and upper-wick values in the Data Window.
+- The strategy force-closes either long or short exposure at 15:45 Chicago. With both directions enabled, TradingView's net-position model reverses an open position when an opposite signal enters.
+
+### Status
+
+- The Pine source passed local structural checks. Compilation and historical results must be confirmed in TradingView because the workspace has no Pine compiler.
+- No commission or slippage is included.
+

@@ -134,3 +134,14 @@ with signal-level confidence intervals and positive-month breadth.
 direction of its session-aligned 1-hour, 2-hour, 4-hour, and daily candle. It
 uses only the higher-timeframe open and the signal close known at entry, and
 reports with-direction, against-direction, and neutral observations separately.
+
+`ema_distance_analysis.py` studies long wickless signals inside a live red
+four-hour candle. It calculates causal live EMA50 and 50-bar close-standard-
+deviation distance on 5m, 15m, 1h, 2h, and 4h bars, including incomplete-bar
+updates, trend state, z-score bands, correlations, and multi-timeframe agreement.
+
+`wickless_red4h_ema_strategy.pine` is a Pine Script v6 visual strategy for the
+selected follow-up rule: five-minute long wickless candles with wick `<=4`, a
+live red four-hour candle, and a live four-hour EMA50 z-score from -2 to 0. It
+enters on the signal close, exits on the exact second subsequent bar close, and
+shows live EMA bands plus a multi-timeframe context table.
