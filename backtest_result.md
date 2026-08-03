@@ -853,3 +853,488 @@ The same-session mean confidence intervals remained wide and crossed zero in bot
 - The Pine source passed local structural checks. Compilation and historical results must be confirmed in TradingView because the workspace has no Pine compiler.
 - No commission or slippage is included.
 
+
+## Five-minute ATR(14) ranges versus wickless body-trailing outcomes
+
+### Test definition
+
+- All green and red five-minute wickless candles with directional wick `<= 4` ticks.
+- Each signal is an independent trade entered at its five-minute close; overlapping trades are retained.
+- Initial stop is the signal low for longs and signal high for shorts.
+- The trail activates after one signal body of favorable movement and trails the best price by one body.
+- One-minute source bars determine stops and trailing updates. If original stop and activation occur in the same unactivated minute, the original stop wins.
+- Survivors are force-closed at 15:45 Chicago; no commission or slippage is included.
+- Causal five-minute Wilder ATR(14) resets at contract rolls to prevent artificial roll gaps from entering ATR.
+- Quintile boundaries are learned only from 2024-01-01 through 2025-12-31 and applied unchanged afterward.
+- Excluded for unavailable ATR after contract resets: 53; excluded for no post-entry minute data: 8.
+
+### Locked ATR ranges
+
+| atr_bin | lower_atr_ticks_exclusive | upper_atr_ticks_inclusive | lower_atr_points_exclusive | upper_atr_points_inclusive |
+| --- | --- | --- | --- | --- |
+| Q1 | -inf | 25.3322 | -inf | 6.3331 |
+| Q2 | 25.3322 | 34.4572 | 6.3331 | 8.6143 |
+| Q3 | 34.4572 | 46.1377 | 8.6143 | 11.5344 |
+| Q4 | 46.1377 | 68.5884 | 11.5344 | 17.1471 |
+| Q5 | 68.5884 | inf | 17.1471 | inf |
+
+### Signal-level results
+
+| analysis_period | direction | atr_bin | observation_count | profitable_rate | average_pnl_ticks | median_pnl_ticks | trimmed_10pct_average_pnl_ticks | profit_factor | trail_activation_rate | average_holding_minutes | average_mfe_ticks | average_mae_ticks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | all | Q1 | 7949 | 0.4809 | 0.3612 | 0.0000 | -1.0816 | 1.0616 | 0.5382 | 8.8561 | 13.7866 | 8.1907 |
+| development_2024_2025 | all | Q2 | 7948 | 0.4858 | 0.8854 | 0.0000 | -1.5873 | 1.0969 | 0.5181 | 10.4776 | 22.2864 | 12.7412 |
+| development_2024_2025 | all | Q3 | 7948 | 0.4839 | -0.0854 | 0.0000 | -2.8182 | 0.9933 | 0.5091 | 11.5908 | 29.4468 | 17.3035 |
+| development_2024_2025 | all | Q4 | 7948 | 0.4936 | 1.4139 | 0.0000 | -3.1869 | 1.0808 | 0.5083 | 12.8335 | 43.2958 | 24.5511 |
+| development_2024_2025 | all | Q5 | 7948 | 0.4999 | 2.6800 | 0.0000 | -5.6013 | 1.0760 | 0.4953 | 16.5883 | 87.7110 | 49.9324 |
+| development_2024_2025 | long | Q1 | 3991 | 0.4906 | 0.6515 | 0.0000 | -0.8876 | 1.1128 | 0.5455 | 9.5988 | 14.1123 | 8.1468 |
+| development_2024_2025 | long | Q2 | 4011 | 0.4837 | 0.8424 | 0.0000 | -1.6756 | 1.0920 | 0.5188 | 11.4440 | 22.2558 | 12.8514 |
+| development_2024_2025 | long | Q3 | 4037 | 0.4860 | -0.1484 | 0.0000 | -2.8326 | 0.9881 | 0.5105 | 12.3899 | 28.7946 | 17.0914 |
+| development_2024_2025 | long | Q4 | 4102 | 0.5007 | 2.8042 | 1.0000 | -2.3589 | 1.1667 | 0.5154 | 14.0980 | 43.7855 | 23.6814 |
+| development_2024_2025 | long | Q5 | 4113 | 0.5152 | 4.6723 | 2.0000 | -3.3063 | 1.1412 | 0.5106 | 18.9485 | 86.4282 | 47.5276 |
+| development_2024_2025 | short | Q1 | 3958 | 0.4712 | 0.0685 | 0.0000 | -1.2812 | 1.0115 | 0.5308 | 8.1071 | 13.4583 | 8.2350 |
+| development_2024_2025 | short | Q2 | 3937 | 0.4879 | 0.9291 | 0.0000 | -1.4957 | 1.1020 | 0.5174 | 9.4930 | 22.3175 | 12.6289 |
+| development_2024_2025 | short | Q3 | 3911 | 0.4817 | -0.0205 | 0.0000 | -2.8076 | 0.9984 | 0.5075 | 10.7660 | 30.1199 | 17.5224 |
+| development_2024_2025 | short | Q4 | 3846 | 0.4860 | -0.0689 | 0.0000 | -4.0660 | 0.9962 | 0.5008 | 11.4849 | 42.7735 | 25.4787 |
+| development_2024_2025 | short | Q5 | 3835 | 0.4834 | 0.5434 | -5.0000 | -8.1600 | 1.0145 | 0.4790 | 14.0571 | 89.0868 | 52.5116 |
+| holdout_2026 | all | Q1 | 17 | 0.5294 | 9.0588 | 3.0000 | -1.6667 | 2.2222 | 0.5294 | 10.2941 | 24.0588 | 8.9412 |
+| holdout_2026 | all | Q2 | 225 | 0.5111 | 3.3467 | 1.0000 | -1.2707 | 1.3420 | 0.5333 | 9.6711 | 26.2000 | 13.1733 |
+| holdout_2026 | all | Q3 | 847 | 0.5065 | 1.7462 | 1.0000 | -0.9367 | 1.1431 | 0.5431 | 9.6423 | 31.5596 | 17.1334 |
+| holdout_2026 | all | Q4 | 1819 | 0.4959 | 2.0720 | 0.0000 | -3.1400 | 1.1155 | 0.5129 | 11.9351 | 45.4739 | 24.8615 |
+| holdout_2026 | all | Q5 | 4226 | 0.5054 | 1.5438 | 1.0000 | -7.0065 | 1.0399 | 0.5071 | 15.0573 | 97.2369 | 55.0795 |
+| holdout_2026 | long | Q1 | 10 | 0.6000 | 18.2000 | 7.5000 | 0.3750 | 3.2195 | 0.6000 | 14.6000 | 35.8000 | 10.4000 |
+| holdout_2026 | long | Q2 | 105 | 0.4952 | 2.1048 | 0.0000 | -2.9765 | 1.2022 | 0.5143 | 9.4571 | 24.5048 | 13.2000 |
+| holdout_2026 | long | Q3 | 438 | 0.5137 | 1.0320 | 1.0000 | -0.9176 | 1.0835 | 0.5434 | 10.4292 | 31.2169 | 16.6918 |
+| holdout_2026 | long | Q4 | 953 | 0.5005 | 3.2928 | 1.0000 | -1.7471 | 1.1853 | 0.5173 | 13.6065 | 46.2403 | 24.9391 |
+| holdout_2026 | long | Q5 | 2118 | 0.5038 | 2.8338 | 1.0000 | -7.5749 | 1.0736 | 0.5047 | 17.5609 | 97.4518 | 54.2229 |
+| holdout_2026 | short | Q1 | 7 | 0.4286 | -4.0000 | -4.0000 | -4.0000 | 0.3636 | 0.4286 | 4.1429 | 7.2857 | 6.8571 |
+| holdout_2026 | short | Q2 | 120 | 0.5250 | 4.4333 | 1.0000 | 0.2396 | 1.4797 | 0.5500 | 9.8583 | 27.6833 | 13.1500 |
+| holdout_2026 | short | Q3 | 409 | 0.4988 | 2.5110 | 0.0000 | -0.9392 | 1.2087 | 0.5428 | 8.7995 | 31.9267 | 17.6064 |
+| holdout_2026 | short | Q4 | 866 | 0.4908 | 0.7286 | 0.0000 | -4.6081 | 1.0402 | 0.5081 | 10.0958 | 44.6305 | 24.7760 |
+| holdout_2026 | short | Q5 | 2108 | 0.5071 | 0.2476 | 2.0000 | -6.4295 | 1.0063 | 0.5095 | 12.5417 | 97.0209 | 55.9402 |
+| development_2024_2025 | all | ALL | 39741 | 0.4888 | 1.0510 | 0.0000 | -2.2111 | 1.0653 | 0.5138 | 12.0692 | 39.3047 | 22.5434 |
+| development_2024_2025 | long | ALL | 20254 | 0.4954 | 1.7824 | 0.0000 | -1.7410 | 1.1146 | 0.5200 | 13.3304 | 39.3464 | 22.0046 |
+| development_2024_2025 | short | ALL | 19487 | 0.4820 | 0.2909 | 0.0000 | -2.6972 | 1.0175 | 0.5073 | 10.7584 | 39.2614 | 23.1035 |
+| holdout_2026 | all | ALL | 7134 | 0.5034 | 1.7773 | 1.0000 | -4.4716 | 1.0607 | 0.5137 | 13.4371 | 73.8260 | 41.4378 |
+| holdout_2026 | long | ALL | 3624 | 0.5041 | 2.7580 | 1.0000 | -4.4676 | 1.0952 | 0.5132 | 15.4161 | 73.6959 | 40.6766 |
+| holdout_2026 | short | ALL | 3510 | 0.5026 | 0.7647 | 1.0000 | -4.4751 | 1.0258 | 0.5142 | 11.3937 | 73.9604 | 42.2236 |
+
+### Session-cluster diagnostics
+
+| analysis_period | direction | atr_bin | session_count | positive_session_rate | average_session_mean_pnl_ticks | normal_95pct_ci_low_ticks | normal_95pct_ci_high_ticks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | all | Q1 | 260 | 0.4885 | 1.9239 | 0.8475 | 3.0004 |
+| development_2024_2025 | all | Q2 | 381 | 0.4829 | 1.8311 | 0.7184 | 2.9439 |
+| development_2024_2025 | all | Q3 | 446 | 0.4753 | 0.4936 | -0.6603 | 1.6476 |
+| development_2024_2025 | all | Q4 | 494 | 0.4777 | 1.7425 | -0.6969 | 4.1819 |
+| development_2024_2025 | all | Q5 | 498 | 0.4920 | 2.8492 | -0.3853 | 6.0837 |
+| development_2024_2025 | long | Q1 | 252 | 0.4524 | 0.6116 | -0.6043 | 1.8276 |
+| development_2024_2025 | long | Q2 | 372 | 0.4731 | 0.4679 | -0.9005 | 1.8364 |
+| development_2024_2025 | long | Q3 | 440 | 0.4318 | -0.9542 | -2.2869 | 0.3785 |
+| development_2024_2025 | long | Q4 | 487 | 0.4641 | 0.7180 | -2.5906 | 4.0266 |
+| development_2024_2025 | long | Q5 | 492 | 0.5102 | 3.4135 | -0.7264 | 7.5535 |
+| development_2024_2025 | short | Q1 | 254 | 0.4409 | 1.6254 | -0.2655 | 3.5163 |
+| development_2024_2025 | short | Q2 | 373 | 0.4718 | 0.7392 | -0.6608 | 2.1392 |
+| development_2024_2025 | short | Q3 | 434 | 0.4286 | -0.3980 | -2.1242 | 1.3282 |
+| development_2024_2025 | short | Q4 | 485 | 0.4495 | 0.5806 | -2.0755 | 3.2366 |
+| development_2024_2025 | short | Q5 | 491 | 0.4114 | -3.1646 | -8.1651 | 1.8359 |
+| holdout_2026 | all | Q1 | 3 | 0.3333 | 11.4167 | -21.5463 | 44.3797 |
+| holdout_2026 | all | Q2 | 22 | 0.5455 | 5.4639 | -0.1615 | 11.0894 |
+| holdout_2026 | all | Q3 | 55 | 0.5091 | 0.7228 | -2.1245 | 3.5700 |
+| holdout_2026 | all | Q4 | 99 | 0.5657 | 5.0438 | 0.5430 | 9.5446 |
+| holdout_2026 | all | Q5 | 149 | 0.4899 | 2.3495 | -1.9771 | 6.6762 |
+| holdout_2026 | long | Q1 | 3 | 0.6667 | 14.1667 | -19.0780 | 47.4113 |
+| holdout_2026 | long | Q2 | 16 | 0.3125 | 0.7394 | -8.7045 | 10.1834 |
+| holdout_2026 | long | Q3 | 53 | 0.4528 | -0.4150 | -4.4396 | 3.6095 |
+| holdout_2026 | long | Q4 | 94 | 0.5851 | 3.7115 | -1.7688 | 9.1918 |
+| holdout_2026 | long | Q5 | 149 | 0.4564 | 1.0678 | -5.6093 | 7.7449 |
+| holdout_2026 | short | Q1 | 2 | 0.0000 | -4.5833 | -12.5867 | 3.4200 |
+| holdout_2026 | short | Q2 | 21 | 0.4762 | 5.5013 | -1.3941 | 12.3968 |
+| holdout_2026 | short | Q3 | 53 | 0.5283 | 2.2769 | -2.8425 | 7.3963 |
+| holdout_2026 | short | Q4 | 98 | 0.4490 | 1.8680 | -4.3225 | 8.0586 |
+| holdout_2026 | short | Q5 | 149 | 0.4631 | -1.0840 | -6.0593 | 3.8913 |
+
+### Continuous ATR correlations
+
+| analysis_period | direction | observation_count | pearson_atr_vs_pnl_ticks | spearman_atr_vs_pnl_ticks | pearson_atr_vs_mfe_ticks | pearson_atr_vs_mae_ticks | pearson_atr_vs_holding_minutes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | long | 20254 | 0.0275 | -0.0268 | 0.4334 | 0.5275 | 0.1143 |
+| development_2024_2025 | short | 19487 | -0.0279 | -0.0581 | 0.4065 | 0.5538 | 0.1175 |
+| holdout_2026 | long | 3624 | -0.0235 | -0.0663 | 0.3573 | 0.4979 | 0.1000 |
+| holdout_2026 | short | 3510 | -0.0224 | -0.0421 | 0.3820 | 0.4868 | 0.0785 |
+
+### Output files
+
+Outputs are under `results\atr14_body_trailing_w4_2024_2026`.
+
+### Post-run interpretation and validation
+
+- The run produced 46,875 independent trades: 20,254 development longs, 19,487 development shorts, 3,624 holdout longs, and 3,510 holdout shorts. There were no duplicate direction/signal-time records or missing ATR bins. All directional wicks were zero through four ticks, all bodies were at least one tick, all P&L values reconciled exactly to entry and exit prices, and no exit occurred after 15:45 Chicago.
+- Exit reasons reconcile to 22,364 original-stop exits, 23,932 trailing-stop exits, and 579 force-closes. Fifty-three signals lacked ATR during the 14-bar warmup after contract changes, and eight lacked a post-entry minute bar. Thirty automated tests pass.
+- The locked development boundaries were 25.33, 34.46, 46.14, and 68.59 ATR ticks, equivalent to 6.33, 8.61, 11.53, and 17.15 NQ points. Development observations are balanced by construction. In 2026, 4,226 of 7,134 signals (59.2%) fell in Q5, while only 242 (3.4%) fell in Q1-Q2, demonstrating a large volatility-regime shift.
+- ATR strongly scaled excursion but did not predict final direction. Pearson ATR-versus-P&L correlations ranged from -0.028 to +0.027 and Spearman correlations from -0.066 to -0.027. In contrast, ATR-versus-MFE correlations were +0.36 to +0.43 and ATR-versus-MAE correlations were +0.49 to +0.55.
+- All-signal development results averaged +1.05 ticks with 1.065 profit factor, while 2026 averaged +1.78 ticks with 1.061 profit factor. However, the 10% trimmed means were -2.21 and -4.47 ticks. The strategy's positive raw average is therefore driven by relatively rare large winners; costs are omitted and would reduce the small gross edge.
+- Longs were stronger than shorts overall. Development longs averaged +1.78 ticks with 1.115 profit factor versus +0.29 and 1.017 for shorts. In 2026, longs averaged +2.76 ticks with 1.095 profit factor versus +0.76 and 1.026 for shorts. Every side/period trimmed mean remained negative.
+- The best balanced exploratory range was long Q4: ATR greater than 46.14 and no more than 68.59 ticks (11.53-17.15 points). It averaged +2.80 ticks, had a +1 tick median and 1.167 profit factor in development, then +3.29 ticks, a +1 tick median and 1.185 profit factor in 2026. Nevertheless, trimmed means were -2.36 and -1.75 ticks, and session-cluster 95% intervals were [-2.59, +4.03] and [-1.77, +9.19]. The top 1% of winners accounted for about 110% of development net P&L and 79% of 2026 net P&L.
+- Long Q5 had larger raw means (+4.67 development, +2.83 holdout) but worse tail dependence: its trimmed means were -3.31 and -7.57 ticks, and its top 1% of trades represented about 136% and 235% of net P&L. Higher ATR therefore increased payoff dispersion more clearly than it improved entry quality.
+- Short Q2 was the strongest short candidate: +0.93 development and +4.43 holdout average ticks with profit factors of 1.102 and 1.480. Its development trimmed mean was still -1.50 ticks, only 120 holdout shorts occupied the range, and both session-cluster intervals crossed zero. No short ATR band is reliable enough to select.
+- Conclusion: do not add an absolute ATR filter to the Pine strategy yet. ATR is useful as a volatility and risk descriptor, but these bins do not isolate a distributionally robust entry edge. The most informative next test is signal-body size divided by ATR, because the stop activation and trailing distance are body-sized; that ratio directly measures whether the trail is tight or loose relative to current volatility. Any such boundaries should again be learned on development data and locked before holdout evaluation.
+
+## Time-of-day relative volume versus wickless body-trailing outcomes
+
+### Test definition
+
+- Reused every independently simulated five-minute wickless body-trailing trade from the ATR test.
+- Relative volume is signal volume divided by the mean volume for the same session-aligned five-minute bucket over the prior 20 completed sessions.
+- The signal session is excluded from its own baseline, and each bucket is updated only after the current session is evaluated.
+- RVOL quintile boundaries are learned only from 2024-01-01 through 2025-12-31 and applied unchanged through 2026-07-30.
+- Trades excluded for unavailable 20-session baseline: 0.
+
+### Locked RVOL ranges
+
+| rvol_bin | lower_rvol_exclusive | upper_rvol_inclusive |
+| --- | --- | --- |
+| Q1 | -inf | 0.4742 |
+| Q2 | 0.4742 | 0.6830 |
+| Q3 | 0.6830 | 0.9187 |
+| Q4 | 0.9187 | 1.3094 |
+| Q5 | 1.3094 | inf |
+
+### Signal-level results
+
+| analysis_period | direction | rvol_bin | observation_count | profitable_rate | average_pnl_ticks | median_pnl_ticks | trimmed_10pct_average_pnl_ticks | profit_factor | trail_activation_rate | average_holding_minutes | average_mfe_ticks | average_mae_ticks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | all | Q1 | 7949 | 0.4794 | 0.7768 | 0.0000 | -0.9634 | 1.1042 | 0.5231 | 6.2956 | 17.8480 | 10.3015 |
+| development_2024_2025 | all | Q2 | 7948 | 0.4830 | 0.2538 | 0.0000 | -1.9706 | 1.0233 | 0.5132 | 7.9439 | 25.0491 | 14.9850 |
+| development_2024_2025 | all | Q3 | 7948 | 0.4996 | 1.0103 | 0.0000 | -1.6865 | 1.0707 | 0.5225 | 10.0437 | 35.3236 | 20.0936 |
+| development_2024_2025 | all | Q4 | 7948 | 0.4830 | -0.1548 | 0.0000 | -3.7692 | 0.9922 | 0.4991 | 13.3805 | 46.4657 | 27.6419 |
+| development_2024_2025 | all | Q5 | 7948 | 0.4990 | 3.3689 | 0.0000 | -3.8382 | 1.1208 | 0.5111 | 22.6831 | 71.8397 | 39.6965 |
+| development_2024_2025 | long | Q1 | 4024 | 0.4861 | 1.2639 | 0.0000 | -0.7345 | 1.1692 | 0.5298 | 6.8052 | 18.5082 | 10.4336 |
+| development_2024_2025 | long | Q2 | 4052 | 0.4827 | 0.2369 | 0.0000 | -2.1114 | 1.0212 | 0.5133 | 8.5160 | 25.7539 | 15.4766 |
+| development_2024_2025 | long | Q3 | 4055 | 0.5060 | 1.5741 | 1.0000 | -1.2792 | 1.1099 | 0.5305 | 11.1369 | 36.2326 | 20.2550 |
+| development_2024_2025 | long | Q4 | 4092 | 0.4932 | 1.2273 | 0.0000 | -2.8317 | 1.0634 | 0.5081 | 14.5921 | 47.8412 | 27.2642 |
+| development_2024_2025 | long | Q5 | 4031 | 0.5088 | 4.6264 | 1.0000 | -2.3674 | 1.1823 | 0.5187 | 25.6095 | 68.3205 | 36.5383 |
+| development_2024_2025 | short | Q1 | 3925 | 0.4726 | 0.2775 | 0.0000 | -1.1948 | 1.0373 | 0.5162 | 5.7732 | 17.1712 | 10.1661 |
+| development_2024_2025 | short | Q2 | 3896 | 0.4833 | 0.2713 | 0.0000 | -1.8262 | 1.0257 | 0.5131 | 7.3488 | 24.3160 | 14.4738 |
+| development_2024_2025 | short | Q3 | 3893 | 0.4929 | 0.4231 | 0.0000 | -2.0905 | 1.0297 | 0.5143 | 8.9050 | 34.3768 | 19.9255 |
+| development_2024_2025 | short | Q4 | 3856 | 0.4723 | -1.6214 | -3.0000 | -4.7842 | 0.9212 | 0.4896 | 12.0947 | 45.0060 | 28.0428 |
+| development_2024_2025 | short | Q5 | 3917 | 0.4889 | 2.0748 | 0.0000 | -5.4293 | 1.0681 | 0.5032 | 19.6714 | 75.4613 | 42.9466 |
+| holdout_2026 | all | Q1 | 1044 | 0.4761 | -1.6398 | -3.0000 | -3.4294 | 0.8945 | 0.4952 | 6.3056 | 33.0699 | 20.4828 |
+| holdout_2026 | all | Q2 | 1325 | 0.5321 | 4.2989 | 3.0000 | -0.1357 | 1.2394 | 0.5509 | 8.9638 | 50.3947 | 26.4777 |
+| holdout_2026 | all | Q3 | 1452 | 0.5041 | -0.8616 | 1.0000 | -5.1282 | 0.9661 | 0.5158 | 10.3492 | 59.7018 | 35.0406 |
+| holdout_2026 | all | Q4 | 1639 | 0.4899 | 3.1660 | 0.0000 | -6.9223 | 1.0939 | 0.4960 | 14.4259 | 86.4582 | 47.3948 |
+| holdout_2026 | all | Q5 | 1674 | 0.5102 | 2.8417 | 2.0000 | -6.8754 | 1.0619 | 0.5114 | 23.1356 | 117.6732 | 66.0639 |
+| holdout_2026 | long | Q1 | 515 | 0.4835 | -0.4777 | -2.0000 | -3.4044 | 0.9696 | 0.4971 | 6.6738 | 34.3029 | 20.6058 |
+| holdout_2026 | long | Q2 | 683 | 0.5403 | 5.3192 | 3.0000 | 0.7459 | 1.3047 | 0.5622 | 9.9912 | 50.2284 | 25.7262 |
+| holdout_2026 | long | Q3 | 730 | 0.5164 | 0.9027 | 2.0000 | -4.1301 | 1.0359 | 0.5260 | 11.9014 | 61.7589 | 34.7247 |
+| holdout_2026 | long | Q4 | 854 | 0.4625 | 0.0246 | -8.0000 | -10.7251 | 1.0007 | 0.4672 | 15.6593 | 81.2354 | 46.7951 |
+| holdout_2026 | long | Q5 | 842 | 0.5190 | 7.0404 | 3.5000 | -4.8412 | 1.1608 | 0.5190 | 27.9644 | 119.5285 | 64.0344 |
+| holdout_2026 | short | Q1 | 529 | 0.4688 | -2.7713 | -4.0000 | -3.4659 | 0.8197 | 0.4934 | 5.9471 | 31.8696 | 20.3629 |
+| holdout_2026 | short | Q2 | 642 | 0.5234 | 3.2134 | 2.5000 | -1.0681 | 1.1738 | 0.5389 | 7.8707 | 50.5717 | 27.2773 |
+| holdout_2026 | short | Q3 | 722 | 0.4917 | -2.6454 | 0.0000 | -6.0986 | 0.8970 | 0.5055 | 8.7798 | 57.6219 | 35.3601 |
+| holdout_2026 | short | Q4 | 785 | 0.5197 | 6.5834 | 2.0000 | -2.6025 | 1.2029 | 0.5274 | 13.0841 | 92.1401 | 48.0471 |
+| holdout_2026 | short | Q5 | 832 | 0.5012 | -1.4075 | 1.0000 | -8.9324 | 0.9707 | 0.5036 | 18.2488 | 115.7957 | 68.1178 |
+| development_2024_2025 | all | ALL | 39741 | 0.4888 | 1.0510 | 0.0000 | -2.2111 | 1.0653 | 0.5138 | 12.0692 | 39.3047 | 22.5434 |
+| development_2024_2025 | long | ALL | 20254 | 0.4954 | 1.7824 | 0.0000 | -1.7410 | 1.1146 | 0.5200 | 13.3304 | 39.3464 | 22.0046 |
+| development_2024_2025 | short | ALL | 19487 | 0.4820 | 0.2909 | 0.0000 | -2.6972 | 1.0175 | 0.5073 | 10.7584 | 39.2614 | 23.1035 |
+| holdout_2026 | all | ALL | 7134 | 0.5034 | 1.7773 | 1.0000 | -4.4716 | 1.0607 | 0.5137 | 13.4371 | 73.8260 | 41.4378 |
+| holdout_2026 | long | ALL | 3624 | 0.5041 | 2.7580 | 1.0000 | -4.4676 | 1.0952 | 0.5132 | 15.4161 | 73.6959 | 40.6766 |
+| holdout_2026 | short | ALL | 3510 | 0.5026 | 0.7647 | 1.0000 | -4.4751 | 1.0258 | 0.5142 | 11.3937 | 73.9604 | 42.2236 |
+
+### Session-cluster diagnostics
+
+| analysis_period | direction | rvol_bin | session_count | positive_session_rate | average_session_mean_pnl_ticks | normal_95pct_ci_low_ticks | normal_95pct_ci_high_ticks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | all | Q1 | 474 | 0.5211 | 2.2217 | 0.7474 | 3.6960 |
+| development_2024_2025 | all | Q2 | 508 | 0.4961 | 0.9992 | -0.4550 | 2.4534 |
+| development_2024_2025 | all | Q3 | 511 | 0.5029 | 0.8457 | -1.2411 | 2.9325 |
+| development_2024_2025 | all | Q4 | 514 | 0.4591 | -1.2469 | -3.5849 | 1.0912 |
+| development_2024_2025 | all | Q5 | 511 | 0.4775 | 1.3888 | -2.3654 | 5.1429 |
+| development_2024_2025 | long | Q1 | 451 | 0.5144 | 2.8292 | 1.0115 | 4.6469 |
+| development_2024_2025 | long | Q2 | 499 | 0.5030 | 0.5403 | -1.1376 | 2.2181 |
+| development_2024_2025 | long | Q3 | 506 | 0.4941 | 1.7212 | -0.8854 | 4.3277 |
+| development_2024_2025 | long | Q4 | 510 | 0.4627 | -0.2238 | -3.7956 | 3.3480 |
+| development_2024_2025 | long | Q5 | 498 | 0.4880 | 3.2343 | -0.3991 | 6.8677 |
+| development_2024_2025 | short | Q1 | 451 | 0.4412 | 0.2974 | -0.8660 | 1.4608 |
+| development_2024_2025 | short | Q2 | 491 | 0.4501 | 0.8263 | -1.0803 | 2.7330 |
+| development_2024_2025 | short | Q3 | 506 | 0.4545 | 0.6783 | -2.0546 | 3.4111 |
+| development_2024_2025 | short | Q4 | 507 | 0.4398 | -3.5324 | -6.4325 | -0.6323 |
+| development_2024_2025 | short | Q5 | 498 | 0.4217 | -2.2719 | -7.7095 | 3.1656 |
+| holdout_2026 | all | Q1 | 129 | 0.4341 | -1.7836 | -5.4874 | 1.9202 |
+| holdout_2026 | all | Q2 | 143 | 0.5734 | 6.7977 | 2.0971 | 11.4984 |
+| holdout_2026 | all | Q3 | 148 | 0.4865 | -2.0111 | -6.6597 | 2.6375 |
+| holdout_2026 | all | Q4 | 148 | 0.4324 | 3.8867 | -3.1658 | 10.9393 |
+| holdout_2026 | all | Q5 | 146 | 0.4932 | 4.1818 | -9.2175 | 17.5811 |
+| holdout_2026 | long | Q1 | 113 | 0.4513 | -1.0103 | -5.8912 | 3.8705 |
+| holdout_2026 | long | Q2 | 130 | 0.5538 | 7.5399 | 0.7862 | 14.2937 |
+| holdout_2026 | long | Q3 | 141 | 0.4965 | -1.9365 | -9.1722 | 5.2993 |
+| holdout_2026 | long | Q4 | 146 | 0.4247 | -4.9641 | -13.6470 | 3.7188 |
+| holdout_2026 | long | Q5 | 143 | 0.4895 | 5.6290 | -9.9298 | 21.1877 |
+| holdout_2026 | short | Q1 | 111 | 0.4595 | -2.6690 | -7.5519 | 2.2139 |
+| holdout_2026 | short | Q2 | 136 | 0.5441 | 5.9790 | 0.2951 | 11.6630 |
+| holdout_2026 | short | Q3 | 144 | 0.4167 | -4.1368 | -11.0272 | 2.7536 |
+| holdout_2026 | short | Q4 | 146 | 0.4795 | 6.5392 | -3.0468 | 16.1251 |
+| holdout_2026 | short | Q5 | 137 | 0.4672 | -5.5102 | -18.7588 | 7.7385 |
+
+### Continuous RVOL correlations
+
+| analysis_period | direction | observation_count | pearson_rvol_vs_pnl_ticks | spearman_rvol_vs_pnl_ticks | pearson_rvol_vs_mfe_ticks | pearson_rvol_vs_mae_ticks | pearson_rvol_vs_holding_minutes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | long | 20254 | 0.0224 | -0.0277 | 0.2618 | 0.3017 | 0.3022 |
+| development_2024_2025 | short | 19487 | 0.0244 | -0.0468 | 0.3017 | 0.3558 | 0.2827 |
+| holdout_2026 | long | 3624 | 0.0233 | -0.0425 | 0.2740 | 0.3425 | 0.2724 |
+| holdout_2026 | short | 3510 | 0.0184 | -0.0344 | 0.2825 | 0.3254 | 0.2801 |
+
+### Output files
+
+Outputs are under `results\rvol20_body_trailing_w4_2024_2026`.
+
+### Post-run RVOL interpretation and validation
+
+- All 46,875 body-trailing trades were matched one-to-one to their resampled source candle. There were no duplicate signals, missing RVOL values, missing bins, or signal-volume mismatches. Every baseline contains exactly 20 prior observations of the same session-aligned five-minute bucket. Thirty-three automated tests pass.
+- The locked development boundaries are RVOL 0.4742, 0.6830, 0.9187, and 1.3094. Q1 is at most 47.4% of normal time-of-day volume, Q2 is 47.4%-68.3%, Q3 is 68.3%-91.9%, Q4 is 91.9%-130.9%, and Q5 is above 130.9% of normal volume.
+- Relative volume did not monotonically predict final trade P&L. Pearson RVOL-versus-P&L correlations were +0.018 to +0.024, while Spearman correlations were -0.047 to -0.028. Higher RVOL did increase MFE, MAE, and holding time: corresponding Pearson correlations were roughly +0.26 to +0.36 for excursions and +0.27 to +0.30 for duration.
+- Signal body size rose sharply with RVOL. Across both directions in development, average body size increased from 13.98 ticks in Q1 to 58.77 ticks in Q5; in 2026 it increased from 28.48 to 97.43 ticks. Because the stop activation and trailing distance equal body size, RVOL changes the strategy's effective risk and holding behavior as well as identifying participation.
+- Low-volume Q1 did not hold up. Development longs averaged +1.26 ticks with 1.169 profit factor, but 2026 longs averaged -0.48 with 0.970 profit factor. Shorts averaged +0.28 in development and -2.77 in 2026. Low RVOL is not a stable filter.
+- Q2 (RVOL 0.474-0.683) was strong in 2026: longs averaged +5.32 ticks with a +3 median, +0.75 trimmed mean, and 1.305 profit factor; shorts averaged +3.21 with a +2.5 median and 1.174 profit factor. It was not strong in development: long and short averages were only +0.24 and +0.27 ticks, both trimmed means were below -1.8 ticks, and profit factors were near 1.02. The result is specific to 2026 rather than a repeated edge.
+- High-volume Q5 longs were the most repeatable raw-average candidate. They averaged +4.63 ticks with a +1 median and 1.182 profit factor in development, then +7.04 ticks with a +3.5 median and 1.161 profit factor in 2026. Yearly means were +5.66 in 2024, +3.08 in 2025, and +7.04 in 2026. Monthly means were positive in 16/24 development months and 4/7 holdout months.
+- Q5 long robustness was still weak: trimmed means were -2.37 ticks in development and -4.84 in 2026, session-cluster intervals were [-0.40, +6.87] and [-9.93, +21.19], and the top 1% of winners represented about 126% and 105% of net P&L. High RVOL increases the right tail without improving the typical trade enough to justify a hard filter.
+- Short RVOL behavior was unstable. Q4 shorts reversed from -1.62 ticks and 0.921 profit factor in development to +6.58 ticks and 1.203 in 2026. Q5 shorts reversed from +2.07 to -1.41 ticks. No short RVOL range repeated reliably.
+- Conclusion: do not add RVOL as a standalone Pine entry filter. It is useful context for expected body size, excursion, and trade duration, but it does not isolate a robust outcome distribution. The next test should jointly examine body-to-ATR ratio and RVOL to separate candle size/risk geometry from participation; boundaries must again be causal and locked before evaluating 2026.
+
+## Body-to-ATR ratio and relative-volume interaction
+
+### Test definition
+
+- Reused the 46,875 independent five-minute wickless body-trailing outcomes.
+- Body/ATR is signal body ticks divided by causal five-minute Wilder ATR(14) ticks.
+- Body/ATR quintiles are learned only from 2024-2025; the previously locked RVOL20 boundaries are reused unchanged.
+- The interaction is a 5x5 body/ATR-by-RVOL grid, evaluated separately for longs and shorts in development and 2026.
+
+### Locked body/ATR ranges
+
+| body_atr_bin | lower_body_atr_exclusive | upper_body_atr_inclusive |
+| --- | --- | --- |
+| B1 | -inf | 0.2436 |
+| B2 | 0.2436 | 0.4234 |
+| B3 | 0.4234 | 0.6199 |
+| B4 | 0.6199 | 0.9095 |
+| B5 | 0.9095 | inf |
+
+### Body/ATR standalone results
+
+| analysis_period | direction | body_atr_bin | observation_count | profitable_rate | average_pnl_ticks | median_pnl_ticks | trimmed_10pct_average_pnl_ticks | profit_factor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | all | B1 | 7949 | 0.4526 | 1.1952 | -1.0000 | -0.3852 | 1.2820 |
+| development_2024_2025 | all | B2 | 7948 | 0.4918 | 1.0328 | 0.0000 | -1.3269 | 1.1249 |
+| development_2024_2025 | all | B3 | 7948 | 0.4903 | 0.1176 | 0.0000 | -2.8604 | 1.0088 |
+| development_2024_2025 | all | B4 | 7948 | 0.5048 | 0.7636 | 1.0000 | -3.7923 | 1.0389 |
+| development_2024_2025 | all | B5 | 7948 | 0.5045 | 2.1457 | 1.0000 | -6.0726 | 1.0615 |
+| development_2024_2025 | long | B1 | 3933 | 0.4569 | 1.1876 | 0.0000 | -0.3340 | 1.2814 |
+| development_2024_2025 | long | B2 | 4038 | 0.4946 | 1.5693 | 0.0000 | -1.0934 | 1.1906 |
+| development_2024_2025 | long | B3 | 4205 | 0.5004 | 1.0889 | 1.0000 | -2.0710 | 1.0831 |
+| development_2024_2025 | long | B4 | 4191 | 0.5101 | 2.3231 | 1.0000 | -3.1202 | 1.1199 |
+| development_2024_2025 | long | B5 | 3887 | 0.5138 | 2.7726 | 2.0000 | -4.9486 | 1.0836 |
+| development_2024_2025 | short | B1 | 4016 | 0.4485 | 1.2027 | -2.0000 | -0.4337 | 1.2826 |
+| development_2024_2025 | short | B2 | 3910 | 0.4890 | 0.4788 | 0.0000 | -1.5652 | 1.0576 |
+| development_2024_2025 | short | B3 | 3743 | 0.4790 | -0.9736 | 0.0000 | -3.7359 | 0.9295 |
+| development_2024_2025 | short | B4 | 3757 | 0.4988 | -0.9760 | 0.0000 | -4.5188 | 0.9509 |
+| development_2024_2025 | short | B5 | 4061 | 0.4957 | 1.5457 | 0.0000 | -7.1942 | 1.0423 |
+| holdout_2026 | all | B1 | 1051 | 0.4405 | 2.5300 | -4.0000 | -0.3876 | 1.3667 |
+| holdout_2026 | all | B2 | 1347 | 0.5249 | 2.5501 | 2.0000 | -1.5551 | 1.1775 |
+| holdout_2026 | all | B3 | 1416 | 0.5169 | 0.0516 | 2.0000 | -4.7945 | 1.0023 |
+| holdout_2026 | all | B4 | 1634 | 0.4963 | -1.9982 | 0.0000 | -9.9992 | 0.9424 |
+| holdout_2026 | all | B5 | 1686 | 0.5208 | 5.7989 | 5.0000 | -7.7689 | 1.1043 |
+| holdout_2026 | long | B1 | 533 | 0.4484 | 2.5929 | -4.0000 | -0.1475 | 1.3859 |
+| holdout_2026 | long | B2 | 705 | 0.5333 | 3.4709 | 2.0000 | -0.4637 | 1.2470 |
+| holdout_2026 | long | B3 | 723 | 0.5187 | 0.4357 | 3.0000 | -4.2349 | 1.0194 |
+| holdout_2026 | long | B4 | 815 | 0.4859 | -3.0331 | -22.0000 | -11.6753 | 0.9144 |
+| holdout_2026 | long | B5 | 848 | 0.5200 | 9.8149 | 5.0000 | -6.5132 | 1.1793 |
+| holdout_2026 | short | B1 | 518 | 0.4324 | 2.4653 | -4.0000 | -0.6226 | 1.3480 |
+| holdout_2026 | short | B2 | 642 | 0.5156 | 1.5389 | 1.0000 | -2.6907 | 1.1046 |
+| holdout_2026 | short | B3 | 693 | 0.5152 | -0.3492 | 2.0000 | -5.3604 | 0.9846 |
+| holdout_2026 | short | B4 | 819 | 0.5067 | -0.9683 | 1.0000 | -8.2755 | 0.9715 |
+| holdout_2026 | short | B5 | 838 | 0.5215 | 1.7351 | 5.0000 | -8.9583 | 1.0307 |
+
+### Repeated-cell diagnostics
+
+| direction | interaction_cell | development_observations | holdout_observations | development_average_ticks | holdout_average_ticks | development_median_ticks | holdout_median_ticks | development_trimmed_ticks | holdout_trimmed_ticks | development_profit_factor | holdout_profit_factor | positive_distribution_both | positive_session_ci_both |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| long | B1_R3 | 686 | 108 | 1.8192 | 6.3519 | 0.0000 | 0.5000 | 0.0273 | 3.1591 | 1.4222 | 2.0394 | 1 | 0 |
+| long | B5_R5 | 1603 | 372 | 8.0393 | 17.8091 | 4.0000 | 11.0000 | -3.1216 | -2.6711 | 1.2121 | 1.2837 | 0 | 0 |
+| long | B5_R4 | 994 | 233 | 1.4437 | 16.9313 | 3.5000 | 2.0000 | -4.8304 | -1.6952 | 1.0428 | 1.3281 | 0 | 0 |
+| short | B5_R4 | 1015 | 238 | -4.8158 | 16.1891 | -17.0000 | 10.5000 | -10.4957 | 2.5052 | 0.8689 | 1.3399 | 0 | 0 |
+| long | B4_R2 | 768 | 144 | 0.5638 | 13.5139 | 1.0000 | 8.0000 | -4.0276 | 4.0431 | 1.0346 | 1.5881 | 0 | 0 |
+| short | B3_R4 | 773 | 153 | 1.6934 | 9.2680 | 0.0000 | 3.0000 | -2.5073 | 0.7480 | 1.1169 | 1.4009 | 0 | 0 |
+| short | B4_R2 | 705 | 137 | -0.3887 | 6.6861 | 1.0000 | 4.0000 | -3.4106 | -0.8378 | 0.9750 | 1.2827 | 0 | 0 |
+| long | B3_R2 | 914 | 161 | 1.9573 | 6.5714 | 0.0000 | 6.0000 | -1.6216 | 1.6124 | 1.1718 | 1.4251 | 0 | 0 |
+| long | B2_R5 | 497 | 94 | 1.9396 | 5.8511 | 0.0000 | 6.0000 | -1.5965 | 2.4737 | 1.1725 | 1.3991 | 0 | 0 |
+| long | B2_R3 | 811 | 149 | 1.8890 | 5.2685 | 1.0000 | 3.0000 | -0.7180 | 0.2479 | 1.2183 | 1.3534 | 0 | 0 |
+| short | B1_R2 | 994 | 115 | 0.9296 | 4.8957 | -2.0000 | 0.0000 | -0.5440 | 2.2366 | 1.2176 | 1.8979 | 0 | 0 |
+| long | B1_R2 | 988 | 135 | 1.1761 | 4.8741 | -0.5000 | 2.0000 | -0.4129 | 2.2752 | 1.2917 | 1.8940 | 0 | 0 |
+| long | B4_R3 | 963 | 185 | 4.1111 | 4.1081 | 1.0000 | 3.0000 | -1.2270 | -4.2685 | 1.2347 | 1.1319 | 0 | 0 |
+| short | B1_R3 | 758 | 100 | 2.0356 | 3.8700 | -0.5000 | -5.5000 | 0.0641 | -1.4250 | 1.4537 | 1.4674 | 0 | 0 |
+| short | B2_R2 | 973 | 151 | 1.5468 | 3.5430 | 1.0000 | 4.0000 | -0.5597 | -1.2149 | 1.2131 | 1.2671 | 0 | 0 |
+| short | B4_R3 | 854 | 187 | 1.9145 | 3.5401 | 2.0000 | 4.0000 | -2.3041 | -2.9934 | 1.1075 | 1.1218 | 0 | 0 |
+| long | B2_R4 | 699 | 136 | 3.6266 | 3.0074 | 1.0000 | 3.0000 | -0.6488 | -1.1273 | 1.3884 | 1.1731 | 0 | 0 |
+| short | B2_R4 | 608 | 111 | 0.6974 | 2.3874 | 0.0000 | 0.0000 | -2.0061 | -3.8652 | 1.0690 | 1.1288 | 0 | 0 |
+| short | B2_R5 | 430 | 89 | -0.9186 | 2.2472 | 0.0000 | 2.0000 | -3.0378 | -4.5342 | 0.9212 | 1.1169 | 0 | 0 |
+| long | B2_R1 | 1060 | 159 | 0.8274 | 2.2327 | 0.0000 | 1.0000 | -1.3632 | -2.0155 | 1.1353 | 1.1969 | 0 | 0 |
+| long | B2_R2 | 971 | 167 | 0.4418 | 2.0838 | 0.0000 | 1.0000 | -1.4273 | -0.4815 | 1.0563 | 1.1625 | 0 | 0 |
+| short | B5_R5 | 1792 | 367 | 6.8689 | 1.9864 | 2.0000 | 12.0000 | -6.5265 | -8.7322 | 1.1533 | 1.0290 | 0 | 0 |
+| short | B1_R1 | 1393 | 166 | 0.8428 | 1.6928 | 0.0000 | -4.0000 | -0.3327 | -0.5896 | 1.2477 | 1.3061 | 0 | 0 |
+| short | B5_R2 | 372 | 71 | -2.8925 | 1.3239 | -19.5000 | 0.0000 | -8.3725 | -7.3860 | 0.8797 | 1.0318 | 0 | 0 |
+| short | B1_R4 | 539 | 79 | 0.3228 | 1.3038 | -3.0000 | -5.0000 | -1.5035 | -1.4000 | 1.0605 | 1.1384 | 0 | 0 |
+| long | B1_R1 | 1400 | 145 | 1.2507 | 1.2138 | 0.0000 | -2.0000 | 0.1018 | 0.1624 | 1.3790 | 1.2239 | 0 | 0 |
+| long | B1_R5 | 338 | 55 | -0.1095 | 0.8909 | -5.0000 | -9.0000 | -1.9853 | -3.3778 | 0.9833 | 1.0968 | 0 | 0 |
+| long | B3_R1 | 831 | 113 | 1.1757 | 0.8496 | 1.0000 | 3.0000 | -1.2346 | -3.0549 | 1.1306 | 1.0492 | 0 | 0 |
+| short | B3_R3 | 821 | 156 | -2.7783 | 0.3718 | -8.0000 | 0.5000 | -4.7991 | -7.3175 | 0.8141 | 1.0161 | 0 | 0 |
+| short | B2_R3 | 812 | 158 | 0.3473 | 0.1772 | 0.0000 | 1.0000 | -1.9785 | -2.9297 | 1.0387 | 1.0129 | 0 | 0 |
+| short | B3_R2 | 852 | 168 | -0.0258 | -0.2679 | 0.0000 | 3.5000 | -3.3270 | -3.1471 | 0.9978 | 0.9852 | 0 | 0 |
+| short | B2_R1 | 1087 | 133 | 0.0515 | -0.3008 | 0.0000 | 1.0000 | -1.7026 | -1.5888 | 1.0080 | 0.9733 | 0 | 0 |
+| long | B3_R5 | 682 | 119 | 1.1246 | -0.4790 | 1.0000 | 5.0000 | -2.7015 | -3.2577 | 1.0663 | 0.9819 | 0 | 0 |
+| long | B3_R3 | 936 | 157 | 0.8900 | -0.9809 | 1.0000 | 0.0000 | -2.1720 | -8.9370 | 1.0663 | 0.9579 | 0 | 0 |
+| short | B1_R5 | 332 | 58 | 3.0572 | -0.9828 | -1.0000 | -7.0000 | 0.3308 | -3.8750 | 1.5534 | 0.8969 | 0 | 0 |
+| long | B1_R4 | 521 | 90 | 1.0499 | -2.0778 | -4.0000 | -7.0000 | -0.9448 | -5.2500 | 1.1936 | 0.7906 | 0 | 0 |
+| short | B4_R4 | 921 | 204 | -3.5516 | -2.3088 | -14.0000 | 1.0000 | -7.9498 | -10.1159 | 0.8502 | 0.9395 | 0 | 0 |
+| short | B3_R1 | 716 | 107 | 1.5237 | -3.0187 | 1.0000 | 0.0000 | -1.5087 | -3.4828 | 1.1702 | 0.8098 | 0 | 0 |
+| short | B4_R5 | 782 | 209 | -1.3568 | -3.3158 | 1.0000 | 0.0000 | -4.8898 | -12.3846 | 0.9474 | 0.9205 | 0 | 0 |
+| long | B3_R4 | 842 | 173 | 0.2530 | -3.6301 | 0.0000 | -18.0000 | -3.4080 | -8.7770 | 1.0163 | 0.8743 | 0 | 0 |
+| short | B5_R1 | 234 | 41 | -2.2906 | -4.3171 | 0.0000 | 0.0000 | -6.7287 | -9.0909 | 0.8832 | 0.8754 | 0 | 0 |
+| long | B5_R2 | 411 | 76 | -6.9416 | -4.9605 | -20.0000 | -19.5000 | -12.5410 | -10.6129 | 0.7365 | 0.8839 | 0 | 0 |
+| long | B4_R5 | 911 | 202 | 4.4654 | -6.1337 | 2.0000 | -29.5000 | -2.6324 | -15.4691 | 1.1833 | 0.8538 | 0 | 0 |
+| long | B4_R1 | 513 | 62 | 1.9181 | -6.7903 | 1.0000 | -30.0000 | -2.4526 | -16.1400 | 1.1529 | 0.7699 | 0 | 0 |
+| long | B5_R3 | 659 | 131 | -1.8042 | -10.8244 | 1.0000 | 3.0000 | -4.7183 | -17.2857 | 0.9363 | 0.7663 | 0 | 0 |
+| short | B3_R5 | 581 | 109 | -6.4389 | -12.3853 | -15.0000 | -19.0000 | -8.8667 | -15.4607 | 0.6864 | 0.6485 | 0 | 0 |
+| long | B5_R1 | 220 | 36 | 2.2591 | -12.5556 | 0.5000 | -33.0000 | -5.4091 | -20.7333 | 1.0986 | 0.7386 | 0 | 0 |
+| short | B4_R1 | 495 | 82 | -1.4061 | -14.7195 | 1.0000 | -31.5000 | -3.8967 | -19.0000 | 0.8927 | 0.5349 | 0 | 0 |
+| long | B4_R4 | 1036 | 222 | 0.2819 | -15.8468 | 0.0000 | -36.0000 | -5.4205 | -24.2809 | 1.0126 | 0.6293 | 0 | 0 |
+| short | B5_R3 | 648 | 121 | 0.7222 | -25.1653 | 2.0000 | -39.0000 | -4.4808 | -29.6186 | 1.0270 | 0.5315 | 0 | 0 |
+
+### Continuous interaction regressions
+
+| analysis_period | direction | observation_count | intercept | log_rvol_coefficient | body_atr_ratio_coefficient | interaction_coefficient | r_squared |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| development_2024_2025 | long | 20254 | -0.0139 | -0.0509 | 0.0596 | 0.0853 | 0.0022 |
+| development_2024_2025 | short | 19487 | -0.0041 | -0.0409 | 0.0068 | 0.0734 | 0.0009 |
+| holdout_2026 | long | 3624 | -0.0221 | -0.0957 | 0.0777 | 0.1398 | 0.0056 |
+| holdout_2026 | short | 3510 | -0.0583 | -0.0768 | 0.1004 | 0.1188 | 0.0039 |
+
+### Output files
+
+Outputs are under `results\body_atr_rvol_interaction_w4_2024_2026`.
+
+### Post-run interaction interpretation and validation
+
+- All 46,875 trades received a body/ATR bin, the previously locked RVOL bin, and one of 25 interaction cells. There were no duplicates or missing assignments. Development body/ATR quintiles contain 7,948-7,949 combined signals each. Thirty-five automated tests pass.
+- The locked body/ATR boundaries are 0.2436, 0.4234, 0.6199, and 0.9095. B1 therefore means the signal body is no more than 24.36% of five-minute ATR; B5 means it is more than 90.95% of ATR. The RVOL boundaries remain 0.4742, 0.6830, 0.9187, and 1.3094.
+- Body/ATR alone did not produce a robust cutoff. Long raw averages were positive in every development bin, but all trimmed means were negative. In 2026, long B4 averaged -3.03 ticks with a -22 median, while B5 averaged +9.81 ticks but retained a -6.51 trimmed mean. Short standalone bins were similarly inconsistent.
+- The continuous regression confirms that the relationship is weak globally. A model of ATR-normalized P&L using log RVOL, body/ATR, and their interaction explained only 0.09%-0.56% of outcome variance. Any useful relationship is localized and nonlinear rather than a broad monotonic effect.
+- Only one of the 50 direction-specific interaction cells passed the predeclared signal-level screen in both periods with at least 300 development and 60 holdout observations: long B1_R3. This means body/ATR `<=0.2436` and RVOL `>0.6830` through `<=0.9187`.
+- Long B1_R3 contained 686 development trades: 48.0% profitable, +1.82 average ticks, 0 median, +0.03 trimmed-average ticks, and 1.422 profit factor. It contained 108 holdout trades: 50.0% profitable, +6.35 average ticks, +0.5 median, +3.16 trimmed-average ticks, and 2.039 profit factor.
+- Yearly B1_R3 averages were +1.64 ticks in 2024, +2.13 in 2025, and +6.35 in 2026, with profit factors of 1.422, 1.422, and 2.039. Monthly means were positive in 18/24 development months and 4/7 holdout months. June and July 2026 were negative, but contained only six and seven signals.
+- B1_R3 was less tail-dependent than earlier candidates. The largest 1% of winners represented about 50% of development net P&L and 17% of holdout net P&L. Average winners/losses were +12.78/-9.07 ticks in development and +24.93/-12.45 in holdout. The average signal body was only 7.39 ticks against 49.99 ATR ticks in development and 11.32 against 82.09 in 2026; average holding time was under two minutes.
+- Session clustering is promising but not conclusive. The development session-mean interval was narrowly positive at [+0.02, +3.11] ticks, while the 2026 interval was [-0.53, +9.68]. No interaction cell had a strictly positive session-cluster lower bound in both periods.
+- This candidate was selected after inspecting a 25-cell grid for both directions and after viewing 2026. It is therefore a newly mined hypothesis, not validated evidence. No commissions or slippage are included, which matters for a setup with an average holding time under two minutes.
+- Recommended locked validation: long five-minute wickless candle with wick `<=4`, body/ATR14 `<=0.2436`, and causal time-of-day RVOL20 `>0.6830` and `<=0.9187`, using the same signal-low stop and one-body activation/trail. Test it unchanged on untouched 2010-2023 data or future observations before adding it to Pine.
+
+## Locked B1_R3 validation on 2010-2023
+
+### Locked rule
+
+- Long five-minute wickless candle with directional wick `<= 4` ticks.
+- Signal body divided by causal five-minute Wilder ATR(14) `<= 0.243624`.
+- Time-of-day RVOL20 `> 0.683035` and `<= 0.918675`.
+- Entry at signal close, initial stop at signal low, trail activation and distance of one signal body.
+- One-minute path simulation, conservative original-stop priority, and 15:45 Chicago force-close.
+- Thresholds were locked from the 2024-2026 interaction analysis and were not changed using this period.
+
+### Selection funnel
+
+| stage | observation_count |
+| --- | --- |
+| green_wickless_before_1545 | 282933 |
+| with_atr | 282697 |
+| with_atr_and_rvol | 280638 |
+| body_atr_pass | 60163 |
+| rvol_pass | 47876 |
+| locked_candidate | 10108 |
+| excluded_missing_atr | 236 |
+| excluded_missing_rvol_baseline | 2059 |
+| excluded_no_future_minute | 1 |
+
+### Aggregate result
+
+| observation_count | profitable_rate | average_pnl_ticks | median_pnl_ticks | trimmed_10pct_average_pnl_ticks | profit_factor | average_pnl_atr_units | trail_activation_rate | average_holding_minutes | average_mfe_ticks | average_mae_ticks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10107 | 0.4469 | 0.4872 | 0.0000 | -0.0329 | 1.2656 | 0.0228 | 0.5676 | 2.3440 | 4.0482 | 2.4797 |
+
+### Yearly result
+
+| year | observation_count | profitable_rate | average_pnl_ticks | median_pnl_ticks | trimmed_10pct_average_pnl_ticks | profit_factor |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2010 | 428 | 0.4042 | 0.1262 | 0.0000 | 0.0058 | 1.1161 |
+| 2011 | 796 | 0.4309 | 0.3643 | 0.0000 | -0.0047 | 1.2894 |
+| 2012 | 946 | 0.3890 | -0.1300 | 0.0000 | -0.3166 | 0.8959 |
+| 2013 | 894 | 0.4150 | 0.2438 | 0.0000 | 0.0126 | 1.2304 |
+| 2014 | 744 | 0.4583 | 0.4086 | 0.0000 | 0.0956 | 1.3676 |
+| 2015 | 800 | 0.4675 | 0.6425 | 0.0000 | 0.2000 | 1.4251 |
+| 2016 | 905 | 0.4541 | 0.5293 | 0.0000 | 0.0441 | 1.3665 |
+| 2017 | 1105 | 0.4317 | 0.3086 | 0.0000 | 0.0034 | 1.2482 |
+| 2018 | 785 | 0.4739 | 0.8369 | 0.0000 | 0.2687 | 1.4114 |
+| 2019 | 928 | 0.4871 | 0.5409 | 0.0000 | 0.0202 | 1.2632 |
+| 2020 | 423 | 0.4870 | 1.7683 | 0.0000 | 0.1032 | 1.4558 |
+| 2021 | 503 | 0.4592 | 0.0775 | 0.0000 | -0.6303 | 1.0221 |
+| 2022 | 305 | 0.4230 | 1.0656 | -3.0000 | -1.0163 | 1.2043 |
+| 2023 | 545 | 0.4936 | 1.0569 | 0.0000 | 0.0595 | 1.3328 |
+
+### Session-cluster diagnostic
+
+| session_count | positive_session_rate | average_session_mean_pnl_ticks | median_session_mean_pnl_ticks | session_mean_standard_error_ticks | normal_95pct_ci_low_ticks | normal_95pct_ci_high_ticks |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3051 | 0.4749 | 0.3993 | 0.0000 | 0.1246 | 0.1551 | 0.6435 |
+
+### Output files
+
+Outputs are under `results\locked_B1_R3_validation_2010_2023`.
+
+### Post-run validation interpretation and audit
+
+- The untouched scan produced 10,107 simulated long trades from July 2010
+  through December 2023. There were no duplicate signal/symbol rows, threshold
+  violations, P&L reconciliation errors, or exits before entry. Every included
+  trade had a complete 20-prior-session RVOL baseline. The selection funnel had
+  10,108 qualifying signals; one was excluded because no subsequent one-minute
+  bar was available.
+- The locked rule retained a positive gross average: +0.4872 tick per trade,
+  44.69% profitable, 0 median, and 1.2656 profit factor. The weighted
+  session-cluster bootstrap 95% interval for mean P&L was approximately
+  [+0.34, +0.64] tick; a year-cluster bootstrap gave approximately
+  [+0.30, +0.70]. These intervals measure historical sampling uncertainty and
+  do not include candidate-selection uncertainty.
+- Breadth was good on the raw mean: 13 of 14 calendar years and 114 of 162
+  months were positive. The only negative raw-mean year was 2012 at -0.13 tick.
+  Results averaged +0.20 tick in 2010-2014, +0.55 in 2015-2019, and +0.95 in
+  2020-2023. This is materially below the +1.82 ticks in the 2024-2025
+  discovery period and +6.35 in the previously viewed 2026 period.
+- The edge is not robust to trimming. The full-period 10% trimmed mean was
+  -0.0329 tick, only 10 of 14 yearly trimmed means were positive, and only 79
+  of 162 monthly trimmed means were positive. Removing the largest 1% of trades
+  reduced the mean from +0.487 to +0.100 tick; those trades supplied 79.6% of
+  total net ticks. Removing the largest 2.5% made the mean negative. The maximum
+  winner was +305 ticks versus a -37-tick maximum loss.
+- Average winners were +5.19 ticks and average losers -4.21 ticks. The strategy
+  therefore depends on the combination of a modest payoff advantage and rare
+  right-tail runs, not on winning most trades. Of all exits, 5,714 were trailing
+  stops, 4,338 initial stops, and 55 force-closes. Average holding time was 2.34
+  minutes.
+- Conclusion: the untouched period validates a small positive *gross raw-mean*
+  effect and rejects the idea that the large recent averages should be expected
+  generally. It does not validate a positive typical-trade or trimmed-mean edge.
+  With only +0.487 tick available before commissions, spread, and slippage, the
+  rule is not yet economically convincing for live use.
+- Recommended next test: keep the signal thresholds and exit logic locked, then
+  run a prespecified cost-sensitivity and executable portfolio test (including
+  one-position-at-a-time handling for overlapping signals). Do not optimize the
+  B1/R3 boundaries on 2010-2023; doing so would consume the validation period and
+  recreate the selection-bias problem this test was designed to avoid.

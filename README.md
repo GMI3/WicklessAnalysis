@@ -34,6 +34,74 @@ first exceeds the current contract's volume. Prices are not back-adjusted.
 This is deliberately labeled an approximation and is not claimed to reproduce
 TradingView's proprietary continuous-contract switch calendar or MNQ data.
 
+## ATR and body-trailing analysis
+
+`atr_trailing_analysis.py` tests every five-minute wickless candle as an independent trade using the underlying one-minute bars. It calculates causal five-minute Wilder ATR(14), learns ATR quintile boundaries from the development period, and applies those fixed boundaries to the later holdout period. Longs stop at the signal low, shorts stop at the signal high, and the stop begins trailing the best price by one signal body after reaching one body of profit. Survivors are closed at 15:45 Chicago.
+
+```powershell
+python atr_trailing_analysis.py `
+  --input data/glbx-mdp3-20100606-20260730.ohlcv-1m.csv `
+  --output-dir results/atr14_body_trailing_w4_2024_2026 `
+  --analysis-start 2024-01-01 `
+  --development-end 2025-12-31 `
+  --analysis-end 2026-07-30 `
+  --wick-ticks 4 `
+  --atr-length 14
+```
+
+The output includes trade-level results, locked ATR boundaries, range/overall summaries, monthly and session summaries, session-cluster confidence intervals, continuous ATR correlations, the roll schedule, and session-quality diagnostics. ATR resets when the selected highest-volume contract changes so artificial non-back-adjusted roll gaps do not contaminate the volatility measure.
+
+## Time-of-day relative-volume analysis
+
+`relative_volume_analysis.py` enriches the same independent body-trailing trades with a causal, time-of-day-adjusted RVOL measure. Signal volume is divided by the average volume of the identical session-aligned five-minute bucket over the previous 20 completed sessions. The current session is excluded from its own baseline.
+
+```powershell
+python relative_volume_analysis.py `
+  --input data/glbx-mdp3-20100606-20260730.ohlcv-1m.csv `
+  --input-trades results/atr14_body_trailing_w4_2024_2026/atr_trailing_trades.csv `
+  --output-dir results/rvol20_body_trailing_w4_2024_2026 `
+  --analysis-start 2024-01-01 `
+  --development-end 2025-12-31 `
+  --analysis-end 2026-07-30 `
+  --volume-lookback-sessions 20
+```
+
+RVOL quintile boundaries are learned from 2024-2025 and applied unchanged to 2026. Outputs include enriched trades, locked boundaries, aggregate/monthly/yearly/session results, session-cluster intervals, continuous correlations, roll schedules, and data-quality audits.
+
+## Body/ATR and RVOL interaction
+
+`body_atr_rvol_interaction.py` crosses locked signal-body/ATR quintiles with the already locked time-of-day RVOL quintiles. It generates separate 5x5 grids for observation count, average, median, trimmed mean, and profit factor for longs and shorts in development and holdout periods. It also produces monthly, yearly, session-cluster, repeated-candidate, and continuous interaction-regression diagnostics.
+
+```powershell
+python body_atr_rvol_interaction.py `
+  --input-trades results/rvol20_body_trailing_w4_2024_2026/rvol_trailing_trades.csv `
+  --output-dir results/body_atr_rvol_interaction_w4_2024_2026 `
+  --analysis-start 2024-01-01 `
+  --development-end 2025-12-31 `
+  --analysis-end 2026-07-30 `
+  --rvol-boundaries 0.4742041712 0.6830348902 0.9186746988 1.3093821015
+```
+
+## Locked B1_R3 untouched-period validation
+
+`locked_candidate_validation.py` runs the long B1_R3 rule selected by the
+2024-2026 interaction study on untouched 2010-2023 data. The defaults preserve
+the locked body/ATR and RVOL boundaries. ATR and the exact time-of-day RVOL20
+baseline are updated causally; the current session never enters its own volume
+baseline.
+
+```powershell
+python locked_candidate_validation.py `
+  --input data/glbx-mdp3-20100606-20260730.ohlcv-1m.csv `
+  --output-dir results/locked_B1_R3_validation_2010_2023 `
+  --analysis-start 2010-06-07 `
+  --analysis-end 2023-12-31
+```
+
+The run writes signal-level trades, monthly/yearly/session summaries, a
+selection funnel, session-quality audit, roll schedule, and exact run config.
+Use a new output directory unless intentionally rerunning with `--overwrite`.
+
 ## Running a test
 
 Install dependencies:
